@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Someday Useful — the piece you hold</title>
+<style>
+/* SOMEDAY USEFUL — viewer. The QR on the receipt opens this page with #<id>.<key>.
+   The piece is stored here encrypted; the key is only on the paper (the part after # never reaches a server). */
+:root{--ink:#14203a;--soft:#5b6b8c;--glass:rgba(255,255,255,.62);--line:rgba(20,32,58,.18);--blue:#1f5fd6}
+*{box-sizing:border-box;margin:0}
+html{background:#bcd7ee}
+body{min-height:100vh;color:var(--ink);font:15px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  background:
+    radial-gradient(circle,rgba(20,40,90,.22) 1px,transparent 1.4px) 0 0/6px 6px,
+    linear-gradient(180deg,#3f5f9c 0%,#6f9bd6 32%,#a9cdef 58%,#dcecf8 100%);
+  background-attachment:fixed;padding:28px 16px 60px}
+main{max-width:620px;margin:0 auto}
+.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);
+  border-radius:18px;box-shadow:0 10px 40px rgba(20,40,90,.25),inset 0 1px 0 #fff;padding:22px 20px;margin-bottom:16px}
+.brand{color:#fff;text-shadow:0 1px 2px rgba(0,0,40,.4);letter-spacing:.12em;font-size:12px;margin-bottom:14px}
+.brand b{font-size:15px;letter-spacing:.06em}
+h1{font:600 clamp(22px,6vw,32px)/1.15 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;word-break:break-all;margin:6px 0 10px}
+.k{font-size:11px;letter-spacing:.1em;color:var(--soft)}
+dl{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;font-size:13px;margin-top:6px}
+dt{color:var(--soft)}dd{word-break:break-all}
+.bar{position:relative;height:12px;border-radius:6px;background:rgba(20,32,58,.12);margin:12px 0 6px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;background:#e5321e;min-width:3px}
+.bits{font-size:9px;line-height:11px;letter-spacing:.5px;word-break:break-all;color:var(--ink);max-height:none}
+.hex{font-size:11px;line-height:1.45;white-space:pre;overflow-x:auto;color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:12px 0}
+button{font:inherit;font-size:12px;letter-spacing:.06em;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#7fb6ff 0%,#2f74e6 50%,#1d55c4 51%,#3d86f0 100%);box-shadow:0 2px 6px rgba(20,60,160,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+button.off{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.note{font-size:13px;color:var(--ink)}
+.note p+p{margin-top:8px}
+.state{text-align:center;padding:40px 10px;color:var(--ink)}
+footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;text-shadow:0 1px 2px rgba(0,0,40,.4)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><b>SOMEDAY USEFUL</b> &nbsp;·&nbsp; 애물단지</div>
+  <div id="out"><div class="card state">opening the piece you hold…</div></div>
+  <footer>Nothing is kept on this page. The key to read this piece is printed on your receipt, and nowhere else.</footer>
+</main>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  const msg = (t) => (out.innerHTML = `<div class="card state">${t}</div>`);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const h = location.hash.slice(1); const dot = h.indexOf('.');
+  if (dot < 1) return msg('Scan the QR code on your receipt to see the piece you hold.');
+  const id = h.slice(0, dot), key = h.slice(dot + 1);
+  const ub = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+  // where the pieces live: this repo's p/ folder (raw.githubusercontent is live right after the upload; Pages can lag a minute)
+  const owner = location.hostname.split('.')[0], repo = location.pathname.split('/').filter(Boolean)[0] || '';
+  const urls = [`https://raw.githubusercontent.com/${owner}/${repo}/main/p/${id}.json`, `p/${id}.json`];
+  let blob = null;
+  for (const u of urls) { try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { blob = await r.json(); break; } } catch {} }
+  if (!blob) return msg('This piece is still on its way from the machine.<br>Try again in a minute.');
+  let data;
+  try {
+    const k = await crypto.subtle.importKey('raw', ub(key), 'AES-GCM', false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(blob.iv) }, k, ub(blob.ct));
+    data = JSON.parse(new TextDecoder().decode(plain));
+  } catch { return msg('This paper doesn’t open this piece.<br>(The key in the QR code didn’t match.)'); }
+  const piece = ub(data.piece), m = data.meta || {}, n = piece.length;
+  const bits = [...piece].map((b) => b.toString(2).padStart(8, '0')).join('');
+  let hex = ''; for (let i = 0; i < n; i += 16) { const row = [...piece.slice(i, i + 16)]; hex += (data.offset + i).toString(16).padStart(8, '0') + '  ' + row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(48) + '  ' + row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('') + '\n'; }
+  const left = (data.offset / data.total) * 100, width = Math.max(0.4, (n / data.total) * 100);
+  out.innerHTML = `
+    <div class="card">
+      <div class="k">YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF</div>
+      <h1>${esc(m.name)}</h1>
+      <dl>
+        <dt>Kind</dt><dd>${esc(m.kind)}</dd><dt>Size</dt><dd>${esc(m.size)}</dd><dt>Where</dt><dd>${esc(m.where)}</dd>
+        <dt>Created</dt><dd>${esc(m.created)}</dd><dt>Last opened</dt><dd>${esc(m.opened)}</dd><dt>Kept for</dt><dd>${esc(String(m.kept || '').replace(/^KEPT FOR /i, '').replace(/\.$/, '').toLowerCase())}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <div class="k">PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')} · BYTES ${data.offset.toLocaleString('en-US')}–${(data.offset + n - 1).toLocaleString('en-US')}</div>
+      <div class="bar"><i style="left:${left}%;width:${width}%"></i></div>
+      <div class="k">${esc(m.removed)}</div>
+      <div class="tabs"><button id="t-bits">0 / 1</button><button id="t-hex" class="off">HEX</button><button id="dl" class="off">SAVE .BIN</button></div>
+      <div id="view" class="bits">${bits}</div>
+    </div>
+    <div class="card note">
+      <p>These ${(n * 8).toLocaleString('en-US')} bits were cut out of a file I hadn’t opened in a long time, and kept anyway, just in case.</p>
+      <p>The file on my computer still has zeros where they were. Your paper is the only copy. You can lose it. I already did.</p>
+      <p style="text-align:right">— rin</p>
+    </div>`;
+  const view = document.getElementById('view'), tb = document.getElementById('t-bits'), th = document.getElementById('t-hex');
+  tb.onclick = () => { view.className = 'bits'; view.textContent = bits; tb.className = ''; th.className = 'off'; };
+  th.onclick = () => { view.className = 'hex'; view.textContent = hex; th.className = ''; tb.className = 'off'; };
+  document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([piece])); a.download = `${m.name || 'piece'}.${data.offset}-${data.offset + n - 1}.bin`; a.click(); };
+})();
+</script>
+</body>
+</html>
