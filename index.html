@@ -83,7 +83,7 @@ footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;te
       <div class="k">PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')} · BYTES ${data.offset.toLocaleString('en-US')}–${(data.offset + n - 1).toLocaleString('en-US')}</div>
       <div class="bar"><i style="left:${left}%;width:${width}%"></i></div>
       <div class="k">${esc(m.removed)}</div>
-      <div class="tabs"><button id="t-bits">0 / 1</button><button id="t-hex" class="off">HEX</button><button id="dl" class="off">SAVE .BIN</button></div>
+      <div class="tabs"><button id="t-bits">0 / 1</button><button id="t-hex" class="off">HEX</button><button id="dl" class="off">SAVE IMAGE</button></div>
       <div id="view" class="bits">${bits}</div>
     </div>
     <div class="card note">
@@ -94,7 +94,27 @@ footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;te
   const view = document.getElementById('view'), tb = document.getElementById('t-bits'), th = document.getElementById('t-hex');
   tb.onclick = () => { view.className = 'bits'; view.textContent = bits; tb.className = ''; th.className = 'off'; };
   th.onclick = () => { view.className = 'hex'; view.textContent = hex; th.className = ''; tb.className = 'off'; };
-  document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([piece])); a.download = `${m.name || 'piece'}.${data.offset}-${data.offset + n - 1}.bin`; a.click(); };
+  // a 1KB piece cut from the middle of a file can't be opened by any app on its own (no header),
+  // so "save" makes a picture of it instead: every bit is one pixel, 1 = black.
+  document.getElementById('dl').onclick = async () => {
+    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3f5f9c'); g.addColorStop(0.4, '#8fb8e6'); g.addColorStop(1, '#e3f0fa'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(20,40,90,.18)'; for (let yy = 0; yy < H; yy += 9) for (let xx = (yy / 9) % 2 ? 4 : 0; xx < W; xx += 9) x.fillRect(xx, yy, 2, 2);
+    x.fillStyle = 'rgba(255,255,255,.78)'; x.beginPath(); x.roundRect(60, 150, W - 120, H - 260, 36); x.fill();
+    x.fillStyle = '#fff'; x.font = 'bold 34px ui-monospace, Menlo, monospace'; x.fillText('SOMEDAY USEFUL  ·  애물단지', 64, 100);
+    x.fillStyle = '#5b6b8c'; x.font = '24px ui-monospace, Menlo, monospace'; x.fillText(`YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF`, 110, 220);
+    x.fillStyle = '#14203a'; x.font = '600 52px system-ui, sans-serif'; let nm = String(m.name || ''); while (x.measureText(nm).width > W - 220 && nm.length > 4) nm = nm.slice(0, -2); if (nm !== String(m.name || '')) nm += '…'; x.fillText(nm, 110, 290);
+    const cols = 128, rows = Math.ceil(n * 8 / cols), px = Math.floor((W - 220) / cols), gx = (W - cols * px) / 2, gy = 340;
+    x.fillStyle = '#fff'; x.fillRect(gx - 12, gy - 12, cols * px + 24, rows * px + 24); x.fillStyle = '#14203a';
+    for (let i = 0; i < n * 8; i++) if ((piece[i >> 3] >> (7 - (i & 7))) & 1) x.fillRect(gx + (i % cols) * px, gy + Math.floor(i / cols) * px, px, px);
+    let y = gy + rows * px + 70; x.font = '24px ui-monospace, Menlo, monospace'; x.fillStyle = '#14203a';
+    for (const line of [`PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')}`, `BYTES ${data.offset.toLocaleString('en-US')}–${(data.offset + n - 1).toLocaleString('en-US')} OF ${m.size || ''}`, `${m.where || ''}`, `${m.removed || ''}`]) { x.fillText(line, 110, y); y += 40; }
+    x.fillStyle = '#5b6b8c'; x.fillText('each pixel is one bit. your paper is the only copy.', 110, H - 150);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png')); const fname = `someday-useful-piece-${String(data.idx + 1).padStart(4, '0')}.png`;
+    const file = new File([blob], fname, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  };
 })();
 </script>
 </body>
