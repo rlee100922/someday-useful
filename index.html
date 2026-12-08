@@ -8,6 +8,9 @@
 <style>
 /* SOMEDAY USEFUL — viewer. The QR on the receipt opens this page with #<id>.<key>.
    The piece is stored here encrypted; the key is only on the paper (the part after # never reaches a server). */
+@font-face{font-family:"DaeHan";src:url(fonts/YoonChildfundkoreaDaeHan-sub.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"ManSeh";src:url(fonts/YoonChildfundkoreaManSeh-sub.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Magnetic";src:url(fonts/MagneticDrawing-sub.woff2) format("woff2");font-display:swap}
 :root{--ink:#14203a;--soft:#5b6b8c;--glass:rgba(255,255,255,.62);--line:rgba(20,32,58,.18);--blue:#1f5fd6}
 *{box-sizing:border-box;margin:0}
 html{background:#bcd7ee}
@@ -19,7 +22,7 @@ body{min-height:100vh;color:var(--ink);font:15px/1.5 ui-monospace,"SF Mono",Menl
 main{max-width:620px;margin:0 auto}
 .card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);
   border-radius:18px;box-shadow:0 10px 40px rgba(20,40,90,.25),inset 0 1px 0 #fff;padding:22px 20px;margin-bottom:16px}
-.brand{color:#fff;text-shadow:0 1px 2px rgba(0,0,40,.4);letter-spacing:.12em;font-size:12px;margin-bottom:14px}
+.brand{font-family:"DaeHan",ui-monospace,monospace;color:#fff;text-shadow:0 1px 2px rgba(0,0,40,.4);letter-spacing:.12em;font-size:12px;margin-bottom:14px}
 .brand b{font-size:15px;letter-spacing:.06em}
 h1{font:600 clamp(22px,6vw,32px)/1.15 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;word-break:break-all;margin:6px 0 10px}
 .k{font-size:11px;letter-spacing:.1em;color:var(--soft)}
@@ -33,9 +36,9 @@ dt{color:var(--soft)}dd{word-break:break-all}
 button{font:inherit;font-size:12px;letter-spacing:.06em;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;color:#fff;
   background:linear-gradient(180deg,#7fb6ff 0%,#2f74e6 50%,#1d55c4 51%,#3d86f0 100%);box-shadow:0 2px 6px rgba(20,60,160,.35),inset 0 1px 0 rgba(255,255,255,.7)}
 button.off{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.note{font-size:13px;color:var(--ink)}
+.note{font:13px/1.5 "ManSeh",ui-monospace,monospace;color:var(--ink)}
 .note p+p{margin-top:8px}
-.state{text-align:center;padding:40px 10px;color:var(--ink)}
+.state{font:20px/1.125 "Magnetic",ui-monospace,monospace;text-align:center;padding:40px 10px;color:var(--ink)}
 footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;text-shadow:0 1px 2px rgba(0,0,40,.4)}
 </style>
 </head>
@@ -72,15 +75,6 @@ footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;te
   const left = (data.offset / data.total) * 100, width = Math.max(0.4, (n / data.total) * 100);
   out.innerHTML = `
     <div class="card">
-      <div class="k">YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF</div>
-      <h1>${esc(m.name)}</h1>
-      <dl>
-        <dt>Kind</dt><dd>${esc(m.kind)}</dd><dt>Size</dt><dd>${esc(m.size)}</dd><dt>Where</dt><dd>${esc(m.where)}</dd>
-        <dt>Created</dt><dd>${esc(m.created)}</dd><dt>Last opened</dt><dd>${esc(m.opened)}</dd><dt>Kept for</dt><dd>${esc(String(m.kept || '').replace(/^KEPT FOR /i, '').replace(/\.$/, '').toLowerCase())}</dd>
-      </dl>
-    </div>
-    <div class="card">
-      <div class="k">PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')} · BYTES ${data.offset.toLocaleString('en-US')}–${(data.offset + n - 1).toLocaleString('en-US')}</div>
       <div class="bar"><i style="left:${left}%;width:${width}%"></i></div>
       <div class="k">${esc(m.removed)}</div>
       <div class="tabs"><button id="t-bits">0 / 1</button><button id="t-hex" class="off">HEX</button><button id="dl" class="off">SAVE IMAGE</button></div>
