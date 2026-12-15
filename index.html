@@ -146,7 +146,14 @@ footer small{display:block;margin-top:6px;font-size:10px;color:#787878}
     const W = 1080, pad = 104, inner = W - pad * 2, c = document.createElement('canvas'), x = c.getContext('2d');
     // the content block first, to know how tall the card is
     let draw, ch, tagline;
-    if (mode === 'image' || mode === 'frame') {
+    if (mode === 'strip') { // the exact band of pixel rows the bytes drew: laid flat and stretched, hard pixels
+      const img = new Image(); img.src = 'data:image/jpeg;base64,' + g.jpg; await img.decode();
+      const flat = img.height > img.width; // a sideways (portrait) photo: its stored rows are columns on screen
+      ch = 220; tagline = `the ${g.px || 16} rows of pixels these bytes drew.`;
+      draw = (y) => { x.save(); x.imageSmoothingEnabled = false;
+        if (flat) { x.translate(pad, y + ch); x.rotate(-Math.PI / 2); x.drawImage(img, 0, 0, ch, inner); } else x.drawImage(img, pad, y, inner, ch);
+        x.restore(); x.strokeStyle = '#111'; x.lineWidth = 2; x.strokeRect(pad, y, inner, ch); };
+    } else if (mode === 'image' || mode === 'frame') {
       const img = new Image(); img.src = 'data:image/jpeg;base64,' + g.jpg; await img.decode();
       ch = Math.round(inner * img.height / img.width);
       tagline = mode === 'image' ? 'these bytes drew this strip of the picture.' : `the frame${g.at != null ? ' at ' + Math.floor(g.at / 60) + ':' + String(Math.floor(g.at % 60)).padStart(2, '0') : ''} where these bytes were.`;
