@@ -134,25 +134,51 @@ footer small{display:block;margin-top:6px;font-size:10px;color:#787878}
   const view = document.getElementById('view'), tb = document.getElementById('t-bits'), th = document.getElementById('t-hex');
   tb.onclick = () => { view.className = 'bits'; view.textContent = bits; tb.className = 'on'; th.className = ''; };
   th.onclick = () => { view.className = 'hex'; view.textContent = hex; th.className = 'on'; tb.className = ''; };
-  // a 1KB piece cut from the middle of a file can't be opened by any app on its own (no header),
-  // so "save" makes a picture of it instead: every bit is one pixel, 1 = black.
+  // SAVE IMAGE: what the piece actually was. photo → the strip of the picture those bytes drew; video → the frame at that point;
+  // text → the words themselves; sound (and anything unreadable) → the bits, one pixel each.
+  const AUDIO = new Set(['mp3', 'wav', 'm4a', 'aif', 'aiff', 'flac', 'ogg', 'aac', 'caf', 'wma', 'mid', 'midi']);
+  const ext = String(data.ext || String(m.name || '').split('.').pop() || '').toLowerCase(), g = data.glimpse;
+  const decoded = new TextDecoder('utf-8').decode(piece);
+  const printable = [...decoded].filter((ch) => /[\p{L}\p{N}\p{P}\p{S}\s]/u.test(ch) && ch !== '�').length / Math.max(1, [...decoded].length);
+  const mode = AUDIO.has(ext) ? 'bits' : g && g.jpg ? g.type : printable > 0.8 ? 'text' : 'bits';
   document.getElementById('dl').onclick = async () => {
-    const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     await document.fonts.ready;
+    const W = 1080, pad = 104, inner = W - pad * 2, c = document.createElement('canvas'), x = c.getContext('2d');
+    // the content block first, to know how tall the card is
+    let draw, ch, tagline;
+    if (mode === 'image' || mode === 'frame') {
+      const img = new Image(); img.src = 'data:image/jpeg;base64,' + g.jpg; await img.decode();
+      ch = Math.round(inner * img.height / img.width);
+      tagline = mode === 'image' ? 'these bytes drew this strip of the picture.' : `the frame${g.at != null ? ' at ' + Math.floor(g.at / 60) + ':' + String(Math.floor(g.at % 60)).padStart(2, '0') : ''} where these bytes were.`;
+      draw = (y) => { x.drawImage(img, pad, y, inner, ch); x.strokeStyle = '#111'; x.lineWidth = 2; x.strokeRect(pad, y, inner, ch);
+        if (mode === 'image' && g.mark) { x.fillStyle = 'rgba(230,51,31,.9)'; const m0 = y + g.mark[0] * ch, m1 = Math.max(m0 + 3, y + g.mark[1] * ch); x.fillRect(pad - 18, m0, 10, m1 - m0); x.fillRect(pad + inner + 8, m0, 10, m1 - m0); } };
+    } else if (mode === 'text') {
+      x.font = '26px DotGothic16, monospace'; const lh = 36, lines = [];
+      for (const para of decoded.replace(/\r/g, '').replace(/[\u0000-\u0008\u000B-\u001F�]/g, '·').replace(/\t/g, '  ').split('\n')) {
+        let line = ''; for (const chr of para) { if (x.measureText(line + chr).width > inner) { lines.push(line); line = ''; } line += chr; } lines.push(line);
+      }
+      const shown = lines.slice(0, 60); if (lines.length > 60) shown[59] = '…';
+      ch = shown.length * lh + 20; tagline = 'the words these bytes held.';
+      draw = (y) => { x.fillStyle = '#111'; x.font = '26px DotGothic16, monospace'; shown.forEach((l, i) => x.fillText(l, pad, y + 30 + i * lh)); };
+    } else {
+      const cols = 128, rows2 = Math.ceil(n * 8 / cols), px = Math.floor(inner / cols), gx = (W - cols * px) / 2;
+      ch = rows2 * px; tagline = 'each pixel is one bit. 1 is black.';
+      draw = (y) => { x.fillStyle = '#111'; for (let i = 0; i < n * 8; i++) if ((piece[i >> 3] >> (7 - (i & 7))) & 1) x.fillRect(gx + (i % cols) * px, y + Math.floor(i / cols) * px, px, px); };
+    }
+    const top = 400, H = top + ch + 330; c.width = W; c.height = H;
     x.fillStyle = '#787878'; x.fillRect(0, 0, W, H);
     x.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = 0; yy < H; yy += 9) for (let xx = (yy / 9) % 2 ? 4 : 0; xx < W; xx += 9) x.fillRect(xx, yy, 3, 3);
     x.fillStyle = '#000'; x.fillRect(0, 0, W, 70); x.fillStyle = '#fff'; x.font = '30px DotGothic16, monospace'; x.fillText('▶  SOMEDAY USEFUL  ·  애물단지', 34, 46);
-    x.fillStyle = '#4a4a4a'; x.beginPath(); x.roundRect(50, 120, W - 100, H - 200, 28); x.fill();
+    x.fillStyle = '#4a4a4a'; x.beginPath(); x.roundRect(50, 120, W - 100, H - 170, 28); x.fill();
     x.fillStyle = '#000'; x.fillRect(64, 134, W - 128, 110); x.fillStyle = '#fff'; x.font = '40px DotGothic16, monospace'; x.fillText('▶   the piece you hold (´・ω・`)', 100, 204);
-    x.fillStyle = '#fff'; x.fillRect(64, 244, W - 128, H - 338);
-    x.fillStyle = '#777'; x.font = '26px DotGothic16, monospace'; x.fillText(`YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF`, 104, 300);
-    x.fillStyle = '#111'; x.font = '54px DotGothic16, monospace'; let nm = String(m.name || ''); while (x.measureText(nm).width > W - 220 && nm.length > 4) nm = nm.slice(0, -2); if (nm !== String(m.name || '')) nm += '…'; x.fillText(nm, 104, 372);
-    const cols = 128, rows2 = Math.ceil(n * 8 / cols), px = Math.floor((W - 220) / cols), gx = (W - cols * px) / 2, gy = 420;
-    x.strokeStyle = '#b0b0b0'; x.lineWidth = 2; x.strokeRect(gx - 12, gy - 12, cols * px + 24, rows2 * px + 24); x.fillStyle = '#111';
-    for (let i = 0; i < n * 8; i++) if ((piece[i >> 3] >> (7 - (i & 7))) & 1) x.fillRect(gx + (i % cols) * px, gy + Math.floor(i / cols) * px, px, px);
-    let y = gy + rows2 * px + 70; x.font = '26px DotGothic16, monospace'; x.fillStyle = '#333';
-    for (const line of [`PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')}`, `YOU HELPED IRENE CLEAR ${kb} KB`, `${m.removed || ''}`]) { x.fillText(line, 104, y); y += 44; }
-    x.fillStyle = '#777'; x.fillText('each pixel is one bit. your paper is the only copy.', 104, H - 110);
+    x.fillStyle = '#fff'; x.fillRect(64, 244, W - 128, H - 308);
+    x.fillStyle = '#777'; x.font = '26px DotGothic16, monospace'; x.fillText(`YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF`, pad, 300);
+    x.fillStyle = '#111'; x.font = '54px DotGothic16, monospace'; let nm = String(m.name || ''); while (x.measureText(nm).width > inner && nm.length > 4) nm = nm.slice(0, -2); if (nm !== String(m.name || '')) nm += '…'; x.fillText(nm, pad, 372);
+    draw(top);
+    let y = top + ch + 70; x.font = '26px DotGothic16, monospace';
+    x.fillStyle = '#333'; x.fillText(tagline, pad, y); y += 50;
+    x.fillText(`PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')}  ·  ${String(m.removed || '').replace(/^REMOVED\s+/i, '')}`, pad, y); y += 50;
+    x.fillText('YOU HELPED IRENE CLEAR ', pad, y); const w0 = x.measureText('YOU HELPED IRENE CLEAR ').width; x.fillStyle = '#e6331f'; x.fillText(`${kb} KB`, pad + w0, y);
     const blob = await new Promise((r) => c.toBlob(r, 'image/png')); const fname = `someday-useful-piece-${String(data.idx + 1).padStart(4, '0')}.png`;
     const file = new File([blob], fname, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
