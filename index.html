@@ -1,62 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Someday Useful — the piece you hold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
-/* SOMEDAY USEFUL — viewer. The QR on the receipt opens this page with #<id>.<key>.
+/* SOMEDAY USEFUL — viewer (Figma: screen-renewal › GITHUB VIEWER — mobile). The QR on the receipt opens this page with #<id>.<key>.
    The piece is stored here encrypted; the key is only on the paper (the part after # never reaches a server). */
-@font-face{font-family:"DaeHan";src:url(fonts/YoonChildfundkoreaDaeHan-sub.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"ManSeh";src:url(fonts/YoonChildfundkoreaManSeh-sub.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Magnetic";src:url(fonts/MagneticDrawing-sub.woff2) format("woff2");font-display:swap}
-:root{--ink:#14203a;--soft:#5b6b8c;--glass:rgba(255,255,255,.62);--line:rgba(20,32,58,.18);--blue:#1f5fd6}
+@font-face{font-family:"MinGuk";src:url(fonts/YoonChildfundkoreaMinGuk-ascii.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"DaeHan";src:url(fonts/YoonChildfundkoreaDaeHan-ascii.woff2) format("woff2");font-display:swap}
+:root{--ink:#111;--grey:#777;--line:#c8c8c8;--red:#e6331f}
 *{box-sizing:border-box;margin:0}
-html{background:#bcd7ee}
-body{min-height:100vh;color:var(--ink);font:15px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-  background:
-    radial-gradient(circle,rgba(20,40,90,.22) 1px,transparent 1.4px) 0 0/6px 6px,
-    linear-gradient(180deg,#3f5f9c 0%,#6f9bd6 32%,#a9cdef 58%,#dcecf8 100%);
-  background-attachment:fixed;padding:28px 16px 60px}
-main{max-width:620px;margin:0 auto}
-.card{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);
-  border-radius:18px;box-shadow:0 10px 40px rgba(20,40,90,.25),inset 0 1px 0 #fff;padding:22px 20px;margin-bottom:16px}
-.brand{font-family:"DaeHan",ui-monospace,monospace;color:#fff;text-shadow:0 1px 2px rgba(0,0,40,.4);letter-spacing:.12em;font-size:12px;margin-bottom:14px}
-.brand b{font-size:15px;letter-spacing:.06em}
-h1{font:600 clamp(22px,6vw,32px)/1.15 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;word-break:break-all;margin:6px 0 10px}
-.helped{font:600 15px/1.45 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:var(--ink);margin:2px 0 10px}
-.helped b{color:#e5321e}
-.k{font-size:11px;letter-spacing:.1em;color:var(--soft)}
-dl{display:grid;grid-template-columns:7.5em 1fr;gap:4px 12px;font-size:13px;margin-top:6px}
-dt{color:var(--soft)}dd{word-break:break-all}
-.bar{position:relative;height:12px;border-radius:6px;background:rgba(20,32,58,.12);margin:12px 0 6px;overflow:hidden}
-.bar i{position:absolute;top:0;bottom:0;background:#e5321e;min-width:3px}
-.bits{font-size:9px;line-height:11px;letter-spacing:.5px;word-break:break-all;color:var(--ink);max-height:none}
-.hex{font-size:11px;line-height:1.45;white-space:pre;overflow-x:auto;color:var(--ink)}
-.tabs{display:flex;gap:8px;margin:12px 0}
-button{font:inherit;font-size:12px;letter-spacing:.06em;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;color:#fff;
-  background:linear-gradient(180deg,#7fb6ff 0%,#2f74e6 50%,#1d55c4 51%,#3d86f0 100%);box-shadow:0 2px 6px rgba(20,60,160,.35),inset 0 1px 0 rgba(255,255,255,.7)}
-button.off{background:rgba(255,255,255,.7);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
-.note{font:13px/1.5 "ManSeh",ui-monospace,monospace;color:var(--ink)}
-.note p+p{margin-top:8px}
-.state{font:20px/1.125 "Magnetic",ui-monospace,monospace;text-align:center;padding:40px 10px;color:var(--ink)}
-footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;text-shadow:0 1px 2px rgba(0,0,40,.4)}
+html{background:#4a4a4a}
+body{min-height:100vh;color:var(--ink);font:16px/1.4 "DotGothic16",ui-monospace,monospace;-webkit-font-smoothing:none;
+  background:#787878 url(bg.jpg) center top/cover fixed}
+main{max-width:430px;margin:0 auto;position:relative;padding:0 14px}
+.menubar{position:sticky;top:0;z-index:5;height:34px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px}
+.menubar .st{color:#ff7373;font-size:11px}
+/* window (ui/title bar + white body inside a dark frame) */
+.win{background:#4a4a4a;border-radius:14px;padding:7px;box-shadow:0 6px 14px rgba(0,0,0,.35);margin-bottom:22px;position:relative}
+.tbar{height:60px;background:#000;color:#fff;display:flex;align-items:center;gap:20px;padding:0 20px;font-size:17px;white-space:nowrap;overflow:hidden}
+.tbar::before{content:"";flex:none;border-left:16px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.body{background:#fff;padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.k{font-size:12px;color:var(--grey);letter-spacing:.5px}
+h1{font:26px/1.3 "DotGothic16",monospace;word-break:break-all;font-weight:400}
+.helped{font-size:16px;line-height:22px}.helped b{color:var(--red);font-weight:400}
+.cut{position:relative;height:16px;background:#d9d9d9;border:1px solid #9a9a9a;overflow:hidden}
+.cut i{position:absolute;top:0;bottom:0;background:#000;min-width:4px}
+.cutl{display:flex;justify-content:space-between;font-size:11px;color:var(--grey)}.cutl span:nth-child(2){color:#333}
+.rows div{display:flex;min-height:34px;align-items:center;border-bottom:1px solid var(--line);font-size:15px;color:#333}
+.rows div span:first-child{flex:0 0 120px}
+.rows div span:last-child{overflow-wrap:anywhere}
+.tabs{display:flex;gap:6px}
+.tabs button{flex:1;height:32px;font:15px "DotGothic16",monospace;color:#333;background:#e6e6e6;border:1px solid #b0b0b0;border-radius:0;padding:0;cursor:pointer}
+.tabs button.on{background:#111;color:#fff;border-color:#111}
+.box{height:300px;overflow:auto;border:1px solid #b0b0b0;padding:12px 14px;background:#fff;-webkit-overflow-scrolling:touch}
+.bits{font-size:13px;line-height:17px;letter-spacing:1.2px;word-break:break-all}
+.hex{font-size:11px;line-height:1.5;white-space:pre}
+.cap{font-size:11px;color:var(--grey);text-align:center}
+.note p{font-size:16px;line-height:24px}
+.note .mg{font-family:"MinGuk","DotGothic16",monospace}
+.note .sig{font-family:"DaeHan","DotGothic16",monospace;font-size:17px;text-align:right}
+/* cat + speech bubble */
+.cat{position:absolute;width:102px;height:auto;pointer-events:none}
+.bub{position:absolute;background:#fff;border:3px solid #000;border-radius:18px;padding:10px 14px;font-size:16px;line-height:22px;white-space:pre;z-index:3}
+.top{position:relative;height:100px;margin-top:3px}
+.top .bub{left:66px;top:12px}.top .cat{right:-4px;top:0;width:102px}
+.bottom{position:relative;height:150px}
+.bottom .cat{left:-4px;top:0;width:149px}.bottom .bub{left:139px;top:22px}
+footer{background:#000;color:#c8c8c8;font-size:11px;line-height:16px;text-align:center;padding:14px 20px 16px;margin:0 -14px}
+footer small{display:block;margin-top:6px;font-size:10px;color:#787878}
+/* loading blocks */
+.blocks{display:flex;gap:3px;justify-content:center}.blocks i{width:22px;height:18px;border:1px solid #333;background:#fff}.blocks i.on{background:#111}
+.center{text-align:center}
+.peek{position:relative;height:60px}.peek .cat{right:-4px;top:0}
 </style>
 </head>
 <body>
-<main>
-  <div class="brand"><b>SOMEDAY USEFUL</b> &nbsp;·&nbsp; 애물단지</div>
-  <div id="out"><div class="card state">opening the piece you hold…</div></div>
-  <footer>Nothing is kept on this page. The key to read this piece is printed on your receipt, and nowhere else.</footer>
-</main>
+<div class="menubar"><span>▶&nbsp;&nbsp;SOMEDAY USEFUL</span><span class="st">storage 16GB / 16GB ■■■■</span></div>
+<main id="out"></main>
 <script>
 (async () => {
   const out = document.getElementById('out');
-  const msg = (t) => (out.innerHTML = `<div class="card state">${t}</div>`);
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const footer = `<footer>Nothing is kept on this page. The key to read this piece is printed on your receipt, and nowhere else.<small>SOMEDAY USEFUL · 애물단지</small></footer>`;
+  const win = (title, body, cls = '') => `<div class="win ${cls}"><div class="tbar">${title}</div><div class="body">${body}</div></div>`;
+  // loading + the three message states (Figma: GITHUB VIEWER — mobile · loading + messages)
+  let tick = 0, timer = 0;
+  const loading = () => {
+    out.innerHTML = `<div class="peek"><img class="cat" src="cat.png" alt=""></div>` +
+      win('opening . . . (´^ 3 ^`) &lt;3', `<div class="center" style="font-size:15px;color:#333">opening the piece you hold . . .</div><div class="blocks">${'<i></i>'.repeat(12)}</div><div class="cap">decrypting with the key on your receipt</div>`);
+    const bl = [...out.querySelectorAll('.blocks i')];
+    timer = setInterval(() => { tick = (tick + 1) % 13; bl.forEach((b, i) => b.classList.toggle('on', i < tick)); }, 140);
+  };
+  const msg = (title, text) => { clearInterval(timer); out.innerHTML = `<div class="peek"><img class="cat" src="cat.png" alt=""></div>` + win(title, `<div class="center" style="font-size:14px;line-height:21px">${text}</div>`) + footer; };
+  loading();
   const h = location.hash.slice(1); const dot = h.indexOf('.');
-  if (dot < 1) return msg('Scan the QR code on your receipt to see the piece you hold.');
+  if (dot < 1) return msg('(；@_@ ) no piece ?', 'Scan the QR code on your receipt to see the piece you hold.');
   const id = h.slice(0, dot), key = h.slice(dot + 1);
   const ub = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
   // where the pieces live: this repo's p/ folder (raw.githubusercontent is live right after the upload; Pages can lag a minute)
@@ -64,49 +87,72 @@ footer{color:#fff;opacity:.8;font-size:11px;text-align:center;margin-top:20px;te
   const urls = [`https://raw.githubusercontent.com/${owner}/${repo}/main/p/${id}.json`, `p/${id}.json`];
   let blob = null;
   for (const u of urls) { try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { blob = await r.json(); break; } } catch {} }
-  if (!blob) return msg('This piece is still on its way from the machine.<br>Try again in a minute.');
+  if (!blob) return msg('(；´Д`) not yet', 'This piece is still on its way from the machine.<br>Try again in a minute.');
   let data;
   try {
     const k = await crypto.subtle.importKey('raw', ub(key), 'AES-GCM', false, ['decrypt']);
     const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub(blob.iv) }, k, ub(blob.ct));
     data = JSON.parse(new TextDecoder().decode(plain));
-  } catch { return msg('This paper doesn’t open this piece.<br>(The key in the QR code didn’t match.)'); }
+  } catch { return msg('(；°Д°) wrong key', 'This paper doesn’t open this piece.<br>(The key in the QR code didn’t match.)'); }
+  clearInterval(timer);
   const piece = ub(data.piece), m = data.meta || {}, n = piece.length;
   const bits = [...piece].map((b) => b.toString(2).padStart(8, '0')).join('');
   let hex = ''; for (let i = 0; i < n; i += 16) { const row = [...piece.slice(i, i + 16)]; hex += (data.offset + i).toString(16).padStart(8, '0') + '  ' + row.map((b) => b.toString(16).padStart(2, '0')).join(' ').padEnd(48) + '  ' + row.map((b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('') + '\n'; }
   const left = (data.offset / data.total) * 100, width = Math.max(0.4, (n / data.total) * 100);
+  // how long the file had existed when the piece was taken: "2 YEARS AND 41 DAYS"
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const day = (s) => { const r = /([a-z]{3})[a-z]* (\d{1,2}), (\d{4})/i.exec(String(s || '')); if (!r) return null; const mi = MON.indexOf(r[1].toLowerCase()); return mi < 0 ? null : new Date(+r[3], mi, +r[2]); };
+  const removed = day(m.removed) || new Date();
+  const born = [day(m.created), day(m.added), day(m.modified)].filter(Boolean).sort((a, b) => a - b)[0];
+  let age = 'LONG TIME';
+  if (born && born < removed) {
+    let y = removed.getFullYear() - born.getFullYear(); const anniv = new Date(born); anniv.setFullYear(born.getFullYear() + y);
+    if (anniv > removed) { y--; anniv.setFullYear(born.getFullYear() + y); }
+    const d = Math.round((removed - anniv) / 864e5);
+    age = [y ? `${y} YEAR${y > 1 ? 'S' : ''}` : '', `${d} DAY${d === 1 ? '' : 'S'}`].filter(Boolean).join(' AND ');
+  }
+  const kb = (n / 1000).toFixed(2), b8 = (n * 8).toLocaleString('en-US');
+  const rows = [['kind', m.kind], ['kept', m.kept], ['last opened', m.opened], ['removed', String(m.removed || '').replace(/^REMOVED\s+/i, '').replace(' AT ', ' · ')]].filter((r) => r[1]);
   out.innerHTML = `
-    <div class="card">
-      <div class="helped">You helped Irene clear <b>${(n / 1000).toFixed(2)} KB</b> from her storage.</div>
-      <div class="bar"><i style="left:${left}%;width:${width}%"></i></div>
-      <div class="k">${esc(m.removed)}</div>
-      <div class="tabs"><button id="t-bits">0 / 1</button><button id="t-hex" class="off">HEX</button><button id="dl" class="off">SAVE IMAGE</button></div>
-      <div id="view" class="bits">${bits}</div>
-    </div>
-    <div class="card note">
-      <p>These ${(n * 8).toLocaleString('en-US')} bits were cut out of a file I hadn’t opened in a long time, and kept anyway, just in case.</p>
-      <p>The file on my computer still has zeros where they were. Your paper is the only copy. You can lose it. I already did.</p>
-      <p style="text-align:right">— rin</p>
-    </div>`;
+    <div class="top"><div class="bub">current data only\nin this device now!</div><img class="cat" src="cat.png" alt=""></div>
+    ${win('the piece you hold (´・ω・`)', `
+      <div class="k">YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF</div>
+      <h1>${esc(m.name)}</h1>
+      <div class="helped">You helped Irene clear <b>${kb} KB</b> from her storage.</div>
+      <div class="cut"><i style="left:${left}%;width:${width}%"></i></div>
+      <div class="cutl"><span>0</span><span>↑ piece ${String(data.idx + 1).padStart(4, '0')} of ${Number(data.count).toLocaleString('en-US')}</span><span>${Number(data.total).toLocaleString('en-US')} B</span></div>
+      <div class="rows">${rows.map(([a, b]) => `<div><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div>
+      <div class="tabs"><button id="t-bits" class="on">0 / 1</button><button id="t-hex">HEX</button><button id="dl">SAVE IMAGE</button></div>
+      <div class="box"><div id="view" class="bits">${bits}</div></div>
+      <div class="cap">${b8} bits · scroll for all of them</div>`)}
+    ${win('README.TXT', `<div class="note">
+      <p>THESE ${b8} BITS WERE CUT OUT OF A FILE I HADN’T OPENED IN ${age}, AND KEPT FOR JUST IN CASE.</p><p>&nbsp;</p>
+      <p class="mg">The file in my computer is now deleted and damaged. Now this paper is the only copy. You can lose it, so I did.</p>
+      <p class="sig">— rin</p></div>`, 'notewin')}
+    <div class="bottom"><img class="cat" src="cat.png" alt=""><div class="bub">take care of it\nfor me (´▽\`)</div></div>
+    ${footer}`;
   const view = document.getElementById('view'), tb = document.getElementById('t-bits'), th = document.getElementById('t-hex');
-  tb.onclick = () => { view.className = 'bits'; view.textContent = bits; tb.className = ''; th.className = 'off'; };
-  th.onclick = () => { view.className = 'hex'; view.textContent = hex; th.className = ''; tb.className = 'off'; };
+  tb.onclick = () => { view.className = 'bits'; view.textContent = bits; tb.className = 'on'; th.className = ''; };
+  th.onclick = () => { view.className = 'hex'; view.textContent = hex; th.className = 'on'; tb.className = ''; };
   // a 1KB piece cut from the middle of a file can't be opened by any app on its own (no header),
   // so "save" makes a picture of it instead: every bit is one pixel, 1 = black.
   document.getElementById('dl').onclick = async () => {
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3f5f9c'); g.addColorStop(0.4, '#8fb8e6'); g.addColorStop(1, '#e3f0fa'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-    x.fillStyle = 'rgba(20,40,90,.18)'; for (let yy = 0; yy < H; yy += 9) for (let xx = (yy / 9) % 2 ? 4 : 0; xx < W; xx += 9) x.fillRect(xx, yy, 2, 2);
-    x.fillStyle = 'rgba(255,255,255,.78)'; x.beginPath(); x.roundRect(60, 150, W - 120, H - 260, 36); x.fill();
-    x.fillStyle = '#fff'; x.font = 'bold 34px ui-monospace, Menlo, monospace'; x.fillText('SOMEDAY USEFUL  ·  애물단지', 64, 100);
-    x.fillStyle = '#5b6b8c'; x.font = '24px ui-monospace, Menlo, monospace'; x.fillText(`YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF`, 110, 220);
-    x.fillStyle = '#14203a'; x.font = '600 52px system-ui, sans-serif'; let nm = String(m.name || ''); while (x.measureText(nm).width > W - 220 && nm.length > 4) nm = nm.slice(0, -2); if (nm !== String(m.name || '')) nm += '…'; x.fillText(nm, 110, 290);
-    const cols = 128, rows = Math.ceil(n * 8 / cols), px = Math.floor((W - 220) / cols), gx = (W - cols * px) / 2, gy = 340;
-    x.fillStyle = '#fff'; x.fillRect(gx - 12, gy - 12, cols * px + 24, rows * px + 24); x.fillStyle = '#14203a';
+    await document.fonts.ready;
+    x.fillStyle = '#787878'; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = 0; yy < H; yy += 9) for (let xx = (yy / 9) % 2 ? 4 : 0; xx < W; xx += 9) x.fillRect(xx, yy, 3, 3);
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, 70); x.fillStyle = '#fff'; x.font = '30px DotGothic16, monospace'; x.fillText('▶  SOMEDAY USEFUL  ·  애물단지', 34, 46);
+    x.fillStyle = '#4a4a4a'; x.beginPath(); x.roundRect(50, 120, W - 100, H - 200, 28); x.fill();
+    x.fillStyle = '#000'; x.fillRect(64, 134, W - 128, 110); x.fillStyle = '#fff'; x.font = '40px DotGothic16, monospace'; x.fillText('▶   the piece you hold (´・ω・`)', 100, 204);
+    x.fillStyle = '#fff'; x.fillRect(64, 244, W - 128, H - 338);
+    x.fillStyle = '#777'; x.font = '26px DotGothic16, monospace'; x.fillText(`YOU ARE HOLDING ${n.toLocaleString('en-US')} BYTES OF`, 104, 300);
+    x.fillStyle = '#111'; x.font = '54px DotGothic16, monospace'; let nm = String(m.name || ''); while (x.measureText(nm).width > W - 220 && nm.length > 4) nm = nm.slice(0, -2); if (nm !== String(m.name || '')) nm += '…'; x.fillText(nm, 104, 372);
+    const cols = 128, rows2 = Math.ceil(n * 8 / cols), px = Math.floor((W - 220) / cols), gx = (W - cols * px) / 2, gy = 420;
+    x.strokeStyle = '#b0b0b0'; x.lineWidth = 2; x.strokeRect(gx - 12, gy - 12, cols * px + 24, rows2 * px + 24); x.fillStyle = '#111';
     for (let i = 0; i < n * 8; i++) if ((piece[i >> 3] >> (7 - (i & 7))) & 1) x.fillRect(gx + (i % cols) * px, gy + Math.floor(i / cols) * px, px, px);
-    let y = gy + rows * px + 70; x.font = '24px ui-monospace, Menlo, monospace'; x.fillStyle = '#14203a';
-    for (const line of [`PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')}`, `BYTES ${data.offset.toLocaleString('en-US')}–${(data.offset + n - 1).toLocaleString('en-US')} OF ${m.size || ''}`, `${m.where || ''}`, `${m.removed || ''}`]) { x.fillText(line, 110, y); y += 40; }
-    x.fillStyle = '#5b6b8c'; x.fillText('each pixel is one bit. your paper is the only copy.', 110, H - 150);
+    let y = gy + rows2 * px + 70; x.font = '26px DotGothic16, monospace'; x.fillStyle = '#333';
+    for (const line of [`PIECE ${String(data.idx + 1).padStart(4, '0')} OF ${Number(data.count).toLocaleString('en-US')}`, `YOU HELPED IRENE CLEAR ${kb} KB`, `${m.removed || ''}`]) { x.fillText(line, 104, y); y += 44; }
+    x.fillStyle = '#777'; x.fillText('each pixel is one bit. your paper is the only copy.', 104, H - 110);
     const blob = await new Promise((r) => c.toBlob(r, 'image/png')); const fname = `someday-useful-piece-${String(data.idx + 1).padStart(4, '0')}.png`;
     const file = new File([blob], fname, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
